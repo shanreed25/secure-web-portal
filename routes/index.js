@@ -1,16 +1,8 @@
-import { Router } from "express";
+import { Router } from 'express';
+import apiRoutes from './api/index.js';
 
 const router = Router();
 
-router.get("/", (req, res) => {
-    res.send("Secure Web Portal")
-});
-
-
-//catch all route that runs only if no route matches the requested route
-router.use((req, res) => {
-    res.status(404).json({ message: "Route not found." })
-});
-
+router.use('/api', apiRoutes);
 
 export default router;
