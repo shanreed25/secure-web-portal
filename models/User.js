@@ -1,4 +1,6 @@
 import { Schema, model } from "mongoose";
+import bcrypt from 'bcrypt';
+
 
 const userSchema = new Schema(
   {
@@ -19,7 +21,7 @@ const userSchema = new Schema(
     password: { 
       type: String, 
       required: true, 
-      minlength: 5,
+      minlength: 5,//the length of the plain text password the user typed, not the length of the hash
       // queries leave the password out, ask for it with .select('+password')
       select: false
     },
@@ -35,6 +37,13 @@ const userSchema = new Schema(
     delete ret.password;
     return ret;
   },
+});
+
+userSchema.pre('save', async function () {
+   if (!this.isModified('password')) {
+    return;
+  }
+    this.password = await bcrypt.hash(this.password, 10);
 });
 
 const User = model("User", userSchema);
