@@ -1,6 +1,7 @@
 import { Router } from "express";
 import User from "../../models/User.js";
 import bcrypt from "bcrypt";
+import { signToken } from '../../utils/auth.js';
 
 const router = Router();
 
@@ -17,10 +18,11 @@ router.post("/register", async (req, res) => {
   try {
     const user = await User.create(req.body);
 
-    res.status(201).json(user);
+    const token = signToken(user);
+
+    res.status(201).json({token, user});
   } catch (err) {
-    if (err.code === 11000) {
-      //11000 is MongoDB's duplicate key error
+    if (err.code === 11000) {//11000 is MongoDB's duplicate key error
       return res
         .status(400)
         .json({ message: "Username or email already in use" });
@@ -47,7 +49,9 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ message: "Incorrect email or password" });
     }
 
-    res.json({ message: "Login successful", user: user });
+    const token = signToken(user);
+
+    res.json({ message: "Login successful", token, user });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
