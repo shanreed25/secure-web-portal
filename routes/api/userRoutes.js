@@ -16,7 +16,9 @@ router.get("/", authMiddleware, async (req, res) => {
 
 router.post("/register", async (req, res) => {
   try {
-    const user = await User.create(req.body);
+
+    //the only allowed fields, so a client cannot set fields it should not
+    const user = await User.create({ username, email, password });
 
     const token = signToken(user);
 
@@ -34,6 +36,10 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    
+        if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
 
     // password is left out by default because it has select: false in the schema
     // so I needed to add it back for this query, because bcrypt needs the stored hash
