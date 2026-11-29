@@ -2,6 +2,7 @@ import { Router } from "express";
 import User from "../../models/User.js";
 import bcrypt from "bcrypt";
 import { signToken, authMiddleware } from '../../utils/auth.js';
+import passport from 'passport';
 
 const router = Router();
 
@@ -17,6 +18,28 @@ utils/errorHandler.js logs the error and decides what the client sees
 router.get("/", authMiddleware, async (req, res) => {
     const users = await User.find().select("-password");
     res.json(users);
+});
+
+//sends the browser to GitHub
+router.get('/auth/github',passport.authenticate('github', { 
+  scope: ['user:email'], session: false 
+})
+);
+
+router.get('/auth/github/callback', (req, res, next) => {
+  passport.authenticate('github', { session: false }, (err, user, info) => {
+    if (err) {
+      return next(err);
+    }
+
+    if (!user) {
+      return res.status(401).json({ message: info?.message || 'GitHub login failed' });
+    }
+
+    const token = signToken(user);
+
+    res.json({ token, user });
+  })(req, res, next);
 });
 
 router.post("/register", async (req, res) => {
