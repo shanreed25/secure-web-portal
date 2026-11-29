@@ -7,20 +7,6 @@ here the GitHub strategy is registered once
 the routes in routes/api/userRoutes.js call passport.authenticate('github')
 */
 
-function pickEmail(profile) {
-  const emails = profile.emails ?? [];
-
-  /*
-    each email has a `verified` flag
-    skip any email that is marked as not verified
-
-  */
-  const verifiedEmails = emails.filter((email) => email.verified !== false);
-  const primaryEmail = verifiedEmails.find((email) => email.primary);
-
-  return (primaryEmail ?? verifiedEmails[0])?.value;
-}
-
 async function verify(accessToken, refreshToken, profile, done) {
   try {
     /* profile.id is a numberfrom GitHub but the schema stores it as a

@@ -17,8 +17,8 @@ const userSchema = new Schema({
     lowercase: true,
     /*
       match: [/.+@.+\..+/, "Must use a valid email address"],
-      only asked for something like "anythin @ anything . anything",
-      which means it would accepte somthing like @@@.t and ehl@fj.om but
+      only asked for something like "anything @ anything . anything",
+      which means it would accepted somthing like @@@.t or ehl@fj.om but
       these cannot be real addresses
       validator.isEmail() comes from the validator package and makes sure
       that it is a valid email address format
@@ -44,7 +44,7 @@ const userSchema = new Schema({
     minlength: [8, "Password must be at least 8 characters long"],
     /*
       bcrypt only uses the first 72 bytes of a password and ignores the rest with no warning or error
-      setting a limit will prevent a uses from setting a longer password which will be ignored by bycrypt
+      setting a limit will prevent a uses from setting a longer password which will be ignored by bcrypt
       */
     maxlength: [72, "Password must be 72 characters or fewer"],
     // queries leave the password out, ask for it with .select('+password')

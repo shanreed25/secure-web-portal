@@ -10,7 +10,8 @@ Fields:
 | ---------- | ------ | ------------------------------------------------------------------------------ |
 | `username` | String | Required, unique, trimmed                                                      |
 | `email`    | String | Required, unique, trimmed, stored in lowercase, must be a valid email address  |
-| `password` | String | Required, 8 to 72 characters, hashed with bcrypt before saving, never returned |
+| `githubId` | String | Optional, unique, only set for users who have logged in with GitHub           |
+| `password` | String | Required unless the user has a `githubId`, 8 to 72 characters, hashed with bcrypt before saving, never returned |
 
 #### Creating a user
 
@@ -82,6 +83,8 @@ All routes start with `/api`. "Token required" means the request must include th
 | GET    | `/api/users`          | Yes            | Returns all users (without passwords)                                                              |
 | POST   | `/api/users/register` | No             | Creates a new user from `username`, `email`, and `password`, and returns a token and the user      |
 | POST   | `/api/users/login`    | No             | Checks `email` and `password`, and returns a token and the user if they match, or `401` if not     |
+| GET    | `/api/users/auth/github` | No          | Starts the GitHub login by redirecting the browser to GitHub                                       |
+| GET    | `/api/users/auth/github/callback` | No | GitHub sends the browser back here after login. Returns a token and the user, or `401` if the login is refused |
 
 Login body:
 
@@ -102,4 +105,50 @@ Login body:
 | PUT    | `/api/bookmarks/:id` | Yes            | Updates any of `title`, `url`, and `description` that are sent. `404` if not found, `403` if not the owner |
 | DELETE | `/api/bookmarks/:id` | Yes            | Deletes the bookmark. `404` if not found, `403` if not the owner                                          |
 
-For the `:id` routes, replace `:id` with the bookmark's `_id`, for example `/api/bookmarks/665f1d9a8b3a4d0012ab34ef`. An id that is not a valid ObjectId returns `400` with `"Invalid id"`.
+### GitHub login
+
+> Users can log in with GitHub instead of an email and password, uses:
+- `config/passport.js`
+- two GitHub routes in `routes/api/userRoutes.js`
+
+> Both login methods return the same kind of JWT, and the token works on every protected route
+
+#### Logging in with GitHub
+> Cannot be tested in Thunder Client, because the login moves between the browser, GitHub and this API
+
+- open `GET /api/users/auth/github` in a browser
+- approve the app on GitHub, the browser is sent to the callback route and shows the token and the user:
+
+```json
+{
+  "token": "<jwt>",
+  "user": {
+    "_id": "665f1c2e8b3a4d0012ab34cd",
+    "username": "james",
+    "email": "james@example.com",
+    "githubId": "1234567",
+    "__v": 0
+  }
+}
+```
+
+> Use the token in the `Authorization: Bearer <jwt>` header, the same as a token from `/login`.
+
+#### How the user is found or created
+
+After GitHub confirms who the person is, the verify callback in `config/passport.js` checks these in order:
+
+| Order | Check                                                  | Result                                                                          |
+| ----- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 1     | A user already has this `githubId`                     | That user is logged in                                                          |
+| 2     | A user has the same email as the GitHub account        | The `githubId` is saved on that user, so they can use either login method       |
+| 3     | Neither                                                | A new user is created from the GitHub username and email, with no password      |
+
+- only a verified GitHub email is used. If the account has none, the login is refused with `401`
+- if the GitHub username is already taken, the new username becomes `<username>-<githubId>`
+- a user created through GitHub has no password, so they cannot use `/api/users/login` so they need to log in with GitHub instead
+- the routes use `session: false`, so there are no sessions and the JWT is what identifies the user
+
+
+
+
