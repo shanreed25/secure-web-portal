@@ -45,7 +45,7 @@ router.put('/:id', async (req, res) => {
 
   if (bookmark.user.toString() !== req.user._id) {
     res.status(403).json({ message: 'You do not have permission to access this bookmark' });
-    return null;
+    return;
   }
 
   const { title, url, description } = req.body ?? {};
@@ -58,6 +58,26 @@ router.put('/:id', async (req, res) => {
 
   res.json(bookmark);
 });
+
+// DELETE /api/bookmarks/:id
+router.delete('/:id', async (req, res) => {
+  const bookmark = await Bookmark.findById(req.params.id);
+
+  if (!bookmark) {
+    res.status(404).json({ message: 'Bookmark not found' });
+    return;
+  }
+
+  if (bookmark.user.toString() !== req.user._id) {
+    res.status(403).json({ message: 'You do not have permission to access this bookmark' });
+    return;
+  }
+
+  await bookmark.deleteOne();
+
+  res.json({ message: 'Bookmark deleted' });
+});
+
 
 
 export default router;
