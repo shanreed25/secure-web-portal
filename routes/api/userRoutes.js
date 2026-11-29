@@ -64,7 +64,13 @@ router.post("/login", async (req, res) => {
     // so I needed to add it back for this query, because bcrypt needs the stored hash
     const user = await User.findOne({ email }).select("+password");
 
-    if (!user) {
+    /*
+      a user who signed up with GitHub has no password saved
+      which makes user.password undefined and bcrypt.compare() threw a 500 error
+      so adding !user.password fixes this and only affects someone who signed 
+      up with GitHub and then tries the login with the login route
+    */
+    if (!user || !user.password) {
       return res.status(401).json({ message: "Incorrect email or password" });
     }
 
