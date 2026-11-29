@@ -28,9 +28,16 @@ const userSchema = new Schema({
       message: "Must use a valid email address",
     },
   },
-  password: {
+  githubId: {// only set for users who have logged in with GitHub
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+  password: {//a password is only required when there is no githubId
     type: String,
-    required: true,
+    required: function () {
+        return !this.githubId;
+      },
     /*
       the length of the plain text password the user typed, not the length of the hash
       */
