@@ -16,7 +16,8 @@ router.get("/", authMiddleware, async (req, res) => {
 
 router.post("/register", async (req, res) => {
   try {
-
+    const { username, email, password } = req.body;
+    
     //the only allowed fields, so a client cannot set fields it should not
     const user = await User.create({ username, email, password });
 
