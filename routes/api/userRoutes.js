@@ -1,11 +1,11 @@
 import { Router } from "express";
 import User from "../../models/User.js";
 import bcrypt from "bcrypt";
-import { signToken } from '../../utils/auth.js';
+import { signToken, authMiddleware } from '../../utils/auth.js';
 
 const router = Router();
 
-router.get("/", async (req, res) => {
+router.get("/", authMiddleware, async (req, res) => {
   try {
     const users = await User.find().select("-password");
     res.json(users);
