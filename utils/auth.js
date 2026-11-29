@@ -22,9 +22,7 @@ export function authMiddleware(req, res, next) {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    return res
-      .status(500)
-      .json({ message: "JWT_SECRET is not set. Add it to your .env file." });
+    return next(new Error('JWT_SECRET is not set. Add it to your .env file.'));
   }
 
   const [scheme, token] = req.headers.authorization?.split(" ") ?? [];

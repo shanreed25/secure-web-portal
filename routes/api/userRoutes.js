@@ -5,17 +5,21 @@ import { signToken, authMiddleware } from '../../utils/auth.js';
 
 const router = Router();
 
+
+/*
+removed all try catch blocks, they all sent err.message
+which could reveal information that should not be revealed
+if the async route handler throws or an await rejects the error will
+be passed to the error-handling middleware in utils/errorHandler.js
+utils/errorHandler.js logs the error and decides what the client sees
+
+*/
 router.get("/", authMiddleware, async (req, res) => {
-  try {
     const users = await User.find().select("-password");
     res.json(users);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
 });
 
 router.post("/register", async (req, res) => {
-  try {
     const { username, email, password } = req.body;
     
     //the only allowed fields, so a client cannot set fields it should not
@@ -24,18 +28,9 @@ router.post("/register", async (req, res) => {
     const token = signToken(user);
 
     res.status(201).json({token, user});
-  } catch (err) {
-    if (err.code === 11000) {//11000 is MongoDB's duplicate key error
-      return res
-        .status(400)
-        .json({ message: "Username or email already in use" });
-    }
-    res.status(400).json({ message: err.message });
-  }
 });
 
 router.post("/login", async (req, res) => {
-  try {
     const { email, password } = req.body;
     
     if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
@@ -59,9 +54,6 @@ router.post("/login", async (req, res) => {
     const token = signToken(user);
 
     res.json({ message: "Login successful", token, user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
 });
 
 export default router;

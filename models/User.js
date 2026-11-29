@@ -5,7 +5,7 @@ import validator from 'validator';
 const userSchema = new Schema({
   username: {
     type: String,
-    required: true,
+    required: [true, 'Username is required'],
     unique: true,
     trim: true,
   },
