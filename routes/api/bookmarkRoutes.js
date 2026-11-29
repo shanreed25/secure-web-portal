@@ -20,6 +20,25 @@ router.get('/', async (req, res) => {
   res.json(bookmarks);
 });
 
+
+// GET /api/bookmarks/:id
+router.get('/:id', async (req, res) => {
+  const bookmark = await Bookmark.findById(req.params.id);
+
+  if (!bookmark) {
+    res.status(404).json({ message: 'Bookmark not found' });
+    return;
+  }
+
+  if (bookmark.user.toString() !== req.user._id) {
+    res.status(403).json({ message: 'You do not have permission to access this bookmark' });
+    return;
+  }
+
+  res.json(bookmark);
+});
+
+
 // POST /api/bookmarks
 router.post('/', async (req, res) => {
   const { title, url, description } = req.body ?? {};
@@ -33,6 +52,7 @@ router.post('/', async (req, res) => {
 
   res.status(201).json(bookmark);
 });
+
 
 // PUT /api/bookmarks/:id
 router.put('/:id', async (req, res) => {
@@ -58,6 +78,7 @@ router.put('/:id', async (req, res) => {
 
   res.json(bookmark);
 });
+
 
 // DELETE /api/bookmarks/:id
 router.delete('/:id', async (req, res) => {

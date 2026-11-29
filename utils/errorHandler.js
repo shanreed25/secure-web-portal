@@ -25,6 +25,11 @@ export default function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: 'Validation failed', errors });
   }
 
+  // could not convert a value to the type the schema expects
+    if (err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid id' });
+  }
+
   // 11000 is MongoDB's duplicate key error
   if (err.code === 11000) {
     return res.status(400).json({ message: 'Username or email already in use' });
