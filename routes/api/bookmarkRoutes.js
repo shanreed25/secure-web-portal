@@ -1,0 +1,37 @@
+import { Router } from 'express';
+import Bookmark from '../../models/Bookmark.js';
+import { authMiddleware } from '../../utils/auth.js';
+
+const router = Router();
+
+/*
+every bookmark route needs a logged in user, so this runs 
+the authMiddleware before every route
+*/
+router.use(authMiddleware);
+
+// GET /api/bookmarks, will return only the logged in user's bookmarks
+router.get('/', async (req, res) => {
+  /*
+    filter { user: req.user._id } returns only the documents 
+    where user field matches the logged in user
+  */
+  const bookmarks = await Bookmark.find({ user: req.user._id });
+  res.json(bookmarks);
+});
+
+// POST /api/bookmarks
+router.post('/', async (req, res) => {
+  const { title, url, description } = req.body ?? {};
+  
+  const bookmark = await Bookmark.create({
+    title,
+    url,
+    description,
+    user: req.user._id,
+  });
+
+  res.status(201).json(bookmark);
+});
+
+export default router;
