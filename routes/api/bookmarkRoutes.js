@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
 // POST /api/bookmarks
 router.post('/', async (req, res) => {
   const { title, url, description } = req.body ?? {};
-  
+
   const bookmark = await Bookmark.create({
     title,
     url,
@@ -33,5 +33,31 @@ router.post('/', async (req, res) => {
 
   res.status(201).json(bookmark);
 });
+
+// PUT /api/bookmarks/:id
+router.put('/:id', async (req, res) => {
+  const bookmark = await Bookmark.findById(req.params.id);
+
+  if (!bookmark) {
+    res.status(404).json({ message: 'Bookmark not found' });
+    return;
+  }
+
+  if (bookmark.user.toString() !== req.user._id) {
+    res.status(403).json({ message: 'You do not have permission to access this bookmark' });
+    return null;
+  }
+
+  const { title, url, description } = req.body ?? {};
+
+  if (title !== undefined) bookmark.title = title;
+  if (url !== undefined) bookmark.url = url;
+  if (description !== undefined) bookmark.description = description;
+
+  await bookmark.save();
+
+  res.json(bookmark);
+});
+
 
 export default router;
